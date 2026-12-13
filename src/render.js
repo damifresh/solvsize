@@ -289,7 +289,7 @@ fill  ≈ S · (1 + ΔP/2)                (mid-fill cost, standard AMM assumptio
     <div>SolvSize · Coingecko API × Superteam "Long Tail" · Trading &amp; Financial Markets</div>
     <div>
       <a href="https://github.com/damifresh/solvsize">github.com/damifresh/solvsize</a>
-      · <a href="https://solversize.vercel.app">solversize.vercel.app</a>
+      · <a href="https://solvsize.vercel.app">solvsize.vercel.app</a>
     </div>
   </div>
 </div>

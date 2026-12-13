@@ -149,7 +149,7 @@ solvsize/
 locally by `analyze.js` — Vercel serves the landing page and the data directory
 as static assets.
 
-Live: https://solversize.vercel.app
+Live: https://solvsize.vercel.app
 
 ## License
 
