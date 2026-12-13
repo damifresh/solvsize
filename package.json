@@ -1,0 +1,11 @@
+{
+  "name": "solvsize",
+  "version": "0.1.0",
+  "description": "Slippage-aware position sizing for Solana DEX pools, powered by Coingecko pool OHLCV.",
+  "type": "module",
+  "scripts": {
+    "analyze": "node analyze.js",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

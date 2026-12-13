@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SolvSize — position sizing for Solana DEX pools</title>
+<style>
+  :root { --bg:#0a0a0a; --panel:#141414; --border:#262626; --text:#e5e5e5; --dim:#a3a3a3; --faint:#525252; --blue:#60a5fa; --gold:#f59e0b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:16px/1.6 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width:880px; margin:0 auto; padding:64px 32px; }
+  .brand { font:700 14px/1 ui-monospace, Menlo, monospace; letter-spacing:.05em; color:var(--faint); margin-bottom:32px; }
+  h1 { font-size:34px; font-weight:700; letter-spacing:-.02em; margin-bottom:12px; }
+  .sub { color:var(--dim); font-size:17px; margin-bottom:40px; max-width:600px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:32px; margin-bottom:24px; }
+  .card h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin-bottom:12px; }
+  .card p { font-size:15px; color:var(--dim); margin-bottom:12px; }
+  .card p:last-child { margin-bottom:0; }
+  .steps { counter-reset: step; list-style:none; }
+  .steps li { counter-increment:step; padding:10px 0 10px 40px; position:relative; color:var(--dim); font-size:15px; }
+  .steps li::before { content:counter(step); position:absolute; left:0; top:10px; width:26px; height:26px; border-radius:50%; background:#1c1c1c; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font:600 12px ui-monospace,monospace; color:var(--dim); }
+  .steps li code { background:#1c1c1c; padding:2px 6px; border-radius:4px; font-size:13px; font-family:ui-monospace,monospace; color:var(--text); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media (max-width:700px) { .grid2 { grid-template-columns:1fr; } h1 { font-size:26px; } }
+  .tag { display:inline-block; font-size:11px; font-weight:600; padding:3px 8px; border-radius:4px; margin-right:6px; }
+  .tag-track { background:#1c1208; color:var(--gold); border:1px solid var(--gold); }
+  .tag-data  { background:#0d1a2b; color:var(--blue); border:1px solid var(--blue); }
+  .tag-free  { background:#0d1a0d; color:var(--green, #4ade80); border:1px solid #4ade80; }
+  .links { margin-top:48px; padding-top:24px; border-top:1px solid var(--border); display:flex; gap:24px; font-size:13px; }
+  .links a { color:var(--dim); text-decoration:none; }
+  .links a:hover { color:var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">SOLVSIZE</div>
+  <span class="tag tag-track">Trading & Financial Markets</span>
+  <span class="tag tag-data">Coingecko Pro API</span>
+  <span class="tag tag-free">Zero runtime deps</span>
+
+  <h1>How big can I get in this pool<br>before it eats me?</h1>
+  <div class="sub">
+    SolvSize is a position-sizing and slippage tool for Solana DEX pools.
+    Give it a token or pool address, it reads 100 days of real on-chain pool
+    OHLC + USD volume from Coingecko, and produces a self-contained report:
+    median, p95, and worst-case slippage at every entry size from $1k to $100k.
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <ul class="steps">
+      <li>Resolve the token's most-liquid Solana pool from
+        <code>GET /onchain/networks/solana/tokens/&#123;addr&#125;/pools</code></li>
+      <li>Pull <code>GET /onchain/networks/solana/pools/&#123;addr&#125;/ohlcv/day</code>
+        — 100 days of OHLC + USD volume, raw, no processing</li>
+      <li>For each entry size (default $1k, $5k, $10k, $25k, $50k, $100k), compute
+        the slippage on every candle using the constant-product midpoint model</li>
+      <li>Write <code>data/&#123;id&#125;_report.html</code> (self-contained SVG, no CDN)
+        and <code>data/&#123;id&#125;_data.json</code> (re-runnable artifact)</li>
+    </ul>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>The math</h2>
+      <p>Constant-product AMM, one-sided, midpoint slippage.</p>
+      <p>For trade <code>S</code> against a candle with USD volume <code>V</code>:</p>
+      <p style="font-family:ui-monospace,monospace;font-size:14px;padding:8px 0">
+        Δp = (S / V) × k<br>
+        where k = 1 if S/V &lt; 0.5%, else 10
+      </p>
+      <p>Median, p95, worst over all 100 candles — for each size bucket.</p>
+    </div>
+    <div class="card">
+      <h2>Run it</h2>
+      <p style="font-family:ui-monospace,monospace;font-size:13px;padding:8px 0"
+         >cp .env.example .env<br>
+         # paste your free Coingecko Analyst key<br><br>
+         npm run analyze -- --token &#123;mint&#125;<br>
+         npm run analyze -- --pool &#123;pool&#125; --json</p>
+      <p>103 runtime deps by design (that number stays at 0).</p>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="https://github.com/damifresh/solvsize">github.com/damifresh/solvsize</a>
+    <a href="https://solversize.vercel.app">solversize.vercel.app</a>
+    <a href="https://www.coingecko.com/en/api?ref=long-tail">Data by Coingecko API</a>
+  </div>
+</div>
+</body>
+</html>
